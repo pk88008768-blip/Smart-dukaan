@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102a43">
+<title>SMART DUKAAN</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#172b4d;--muted:#62748a;--primary:#1769aa;--accent:#16a085;--line:#e3eaf2;--danger:#c0392b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
+body.dark{--bg:#101923;--card:#1b2938;--ink:#edf4fb;--muted:#a9b8c8;--primary:#4da3e6;--accent:#36c7a5;--line:#344456;--danger:#ff8176}
+header{background:linear-gradient(135deg,#102a43,#1769aa);color:white;padding:18px 16px 16px;position:sticky;top:0;z-index:5}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:10px}.logo{width:42px;height:42px;border-radius:13px;background:#fff;color:#1769aa;display:grid;place-items:center;font-weight:900;font-size:20px}
+h1{font-size:20px;margin:0}header p{margin:4px 0 0;font-size:12px;opacity:.85}
+button,input,select,textarea{font:inherit}button{border:0;border-radius:10px;padding:11px 14px;background:var(--primary);color:white;font-weight:700;cursor:pointer}
+button.secondary{background:var(--line);color:var(--ink)}button.danger{background:var(--danger)}button.small{padding:7px 10px;font-size:12px}
+main{max-width:1000px;margin:auto;padding:15px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:14px 0}.tab{background:var(--card);color:var(--muted);border:1px solid var(--line);padding:10px 5px;font-size:12px}.tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.panel{display:none}.panel.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px}.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:22px;margin-top:7px}
+.card{margin:10px 0}.card h2{font-size:16px;margin:0 0 12px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);outline:none}textarea{min-height:70px}
+.field{margin-bottom:9px}.wide{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px}
+.tablewrap{overflow-x:auto}.muted{color:var(--muted);font-size:12px}.empty{padding:18px;text-align:center;color:var(--muted)}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.badge{font-size:11px;padding:4px 7px;border-radius:20px;background:var(--line);color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px 8px}
+#lockscreen{position:fixed;inset:0;background:#102a43;z-index:20;display:none;align-items:center;justify-content:center;padding:20px}#lockscreen .box{max-width:340px;width:100%;background:white;color:#172b4d;border-radius:18px;padding:22px;text-align:center}#lockscreen input{background:#f3f6fb;color:#172b4d;margin:10px 0}
+@media(max-width:520px){.tabs{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}h1{font-size:18px}.stat strong{font-size:19px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div class="brand"><div class="logo">SD</div><div><h1 id="shopTitle">SMART DUKAAN</h1><p id="tagline">आपकी दुकान, आपका पूरा हिसाब</p></div></div><button class="small secondary" id="settingsBtn" onclick="showTab('settings')">⚙ सेटिंग</button></div></header>
+<main>
+<div class="toolbar"><button class="small" onclick="showTab('dashboard')">⌂ होम</button><button class="small secondary" onclick="exportData()">⬇ Backup</button><button class="small secondary" onclick="document.getElementById('restoreFile').click()">⬆ Restore</button><input id="restoreFile" type="file" accept="application/json" hidden onchange="restoreData(event)"></div>
+<nav class="tabs">
+<button class="tab active" data-tab="dashboard" onclick="showTab('dashboard')">डैशबोर्ड</button>
+<button class="tab" data-tab="customers" onclick="showTab('customers')">ग्राहक</button>
+<button class="tab" data-tab="products" onclick="showTab('products')">सामान / स्टॉक</button>
+<button class="tab" data-tab="sales" onclick="showTab('sales')">बिक्री</button>
+<button class="tab" data-tab="expenses" onclick="showTab('expenses')">खर्च</button>
+<button class="tab" data-tab="bills" onclick="showTab('bills')">बिल</button>
+<button class="tab" data-tab="settings" onclick="showTab('settings')">सेटिंग</button>
+</nav>
+<section class="panel active" id="dashboard">
+<div class="grid">
+<div class="stat"><span>कुल बिक्री</span><strong id="totalSales">₹0</strong></div>
+<div class="stat"><span>कुल खर्च</span><strong id="totalExpenses">₹0</strong></div>
+<div class="stat"><span>कुल उधार बाकी</span><strong id="totalCredit">₹0</strong></div>
+<div class="stat"><span>ग्राहक</span><strong id="customerCount">0</strong></div>
+</div>
+<div class="card"><h2>आज का सारांश</h2><p id="todaySummary" class="muted">आज की बिक्री और खर्च यहाँ दिखेंगे।</p></div>
+<div class="card"><h2>हाल की गतिविधियाँ</h2><div id="recentList" class="empty">अभी कोई रिकॉर्ड नहीं है।</div></div>
+</section>
+<section class="panel" id="customers">
+<div class="card"><h2>नया ग्राहक जोड़ें</h2><form id="customerForm" class="formgrid">
+<div class="field"><label>ग्राहक का नाम *</label><input id="cName" required placeholder="जैसे: राहुल"></div>
+<div class="field"><label>मोबाइल नंबर (वैकल्पिक)</label><input id="cPhone" type="tel" inputmode="tel" placeholder="मोबाइल नंबर"></div>
+<div class="field wide"><label>घर का पता (वैकल्पिक)</label><textarea id="cAddress" placeholder="गाँव / मोहल्ला / घर का पता"></textarea></div>
+<div class="field"><label>शुरुआती उधार (₹)</label><input id="cCredit" type="number" min="0" step="0.01" value="0"></div>
+<div class="field"><label>उधार चुकाने के दिन</label><input id="cDueDays" type="number" min="1" step="1" value="7"></div>
+<div class="wide"><button type="submit">+ ग्राहक सेव करें</button></div></form></div>
+<div class="card"><h2>ग्राहक सूची</h2><input id="customerSearch" placeholder="ग्राहक खोजें..." oninput="renderCustomers()"><div id="customerList"></div></div>
+</section>
+<section class="panel" id="products">
+<div class="grid">
+<div class="stat"><span>कुल सामान</span><strong id="productCount">0</strong></div>
+<div class="stat"><span>कम स्टॉक वाले सामान</span><strong id="lowStockCount">0</strong></div>
+</div>
+<div class="card"><h2>नया सामान जोड़ें</h2><form id="productForm" class="formgrid">
+<div class="field wide"><label>सामान का नाम *</label><input id="pName" required placeholder="जैसे: चावल 1 किलो"></div>
+<div class="field"><label>बिक्री कीमत (₹) *</label><input id="pPrice" type="number" min="0" step="0.01" required></div>
+<div class="field"><label>मौजूदा स्टॉक *</label><input id="pQty" type="number" min="0" step="1" required value="0"></div>
+<div class="field wide"><label>कम स्टॉक की सीमा</label><input id="pMin" type="number" min="0" step="1" value="5"></div>
+<div class="wide"><button type="submit">+ सामान सेव करें</button></div></form></div>
+<div class="card"><h2>स्टॉक सूची</h2><input id="productSearch" placeholder="सामान खोजें..." oninput="renderProducts()"><div id="productList"></div></div>
+<div class="card"><h2>स्टॉक की जानकारी</h2><p class="muted">किसी सामान के सामने + स्टॉक दबाकर नया माल आने पर मात्रा बढ़ाएँ। - स्टॉक से खराब/निकला हुआ माल घटाएँ।</p></div>
+</section>
+<section class="panel" id="sales">
+<div class="card"><h2>नई बिक्री दर्ज करें</h2><form id="saleForm" class="formgrid">
+<div class="field wide"><label>स्टॉक से सामान चुनें (वैकल्पिक)</label><select id="sProduct" onchange="updateSaleFromProduct()"><option value="">मैन्युअल बिक्री / सामान चुनें</option></select></div>
+<div class="field"><label>मात्रा</label><input id="sQty" type="number" min="1" step="1" value="1" oninput="updateSaleFromProduct()"></div>
+<div class="field"><label>विवरण *</label><input id="sDesc" required placeholder="जैसे: किराना सामान"></div>
+<div class="field"><label>रकम (₹) *</label><input id="sAmount" type="number" min="0.01" step="0.01" required></div>
+<div class="field"><label>भुगतान तरीका</label><select id="sMethod"><option>Cash</option><option>UPI</option><option>उधार</option></select></div>
+<div class="field wide" id="saleCustomerWrap" style="display:none"><label>उधार वाला ग्राहक</label><select id="sCustomer"></select></div>
+<div class="wide"><button type="submit">बिक्री सेव करें</button></div></form></div>
+<div class="card"><h2>बिक्री रिकॉर्ड</h2><div id="salesList"></div></div>
+</section>
+<section class="panel" id="expenses">
+<div class="card"><h2>नया खर्च जोड़ें</h2><form id="expenseForm" class="formgrid">
+<div class="field wide"><label>खर्च का विवरण *</label><input id="eDesc" required placeholder="जैसे: दुकान का किराया"></div>
+<div class="field"><label>रकम (₹) *</label><input id="eAmount" type="number" min="0.01" step="0.01" required></div>
+<div class="field"><label>तारीख</label><input id="eDate" type="date"></div>
+<div class="wide"><button type="submit">खर्च सेव करें</button></div></form></div>
+<div class="card"><h2>खर्च रिकॉर्ड</h2><div id="expensesList"></div></div>
+</section>
+<section class="panel" id="bills">
+<div class="card"><h2>बिल बनाएँ</h2><p class="muted">बिक्री सेव करने पर बिल अपने आप बनेगा। यहाँ अलग बिल भी बना सकते हैं।</p><form id="billForm" class="formgrid">
+<div class="field"><label>ग्राहक का नाम</label><input id="bCustomer" placeholder="नाम"></div>
+<div class="field"><label>सामान / विवरण *</label><input id="bDesc" required placeholder="सामान का नाम"></div>
+<div class="field"><label>रकम (₹) *</label><input id="bAmount" type="number" min="0.01" step="0.01" required></div>
+<div class="field"><label>दुकान का नाम</label><input id="bShop" placeholder="SMART DUKAAN"></div>
+<div class="wide"><button type="submit">बिल तैयार करें / Print</button></div></form><div id="billPreview"></div></div>
+<div class="card"><h2>बिल इतिहास</h2><div id="billHistory"></div></div>
+</section>
+<section class="panel" id="settings">
+<div class="card"><h2>दुकान की सेटिंग</h2><div class="field"><label>दुकान का नाम</label><input id="shopNameInput" placeholder="SMART DUKAAN"></div>
+<div class="formgrid"><div class="field"><label>भाषा</label><select id="language"><option value="hi">हिंदी</option><option value="en">English (आंशिक)</option></select></div><div class="field"><label>थीम</label><select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></div></div>
+<div class="field"><label>ऐप PIN (वैकल्पिक, 6 अंक)</label><input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="नया 6 अंकों का PIN सेट करें"></div>
+<div class="actions"><button onclick="saveSettings()">सेटिंग सेव करें</button><button class="secondary" onclick="clearPin()">PIN हटाएँ</button></div>
+<p class="muted">ध्यान दें: यह शुरुआती ऑफलाइन संस्करण है। PIN स्क्रीन लॉक देता है, लेकिन डेटा को एन्क्रिप्ट नहीं करता। अपने फोन का स्क्रीन लॉक रखें और नियमित Backup लें।</p></div>
+<div class="card"><h2>डेटा प्रबंधन</h2><p class="muted">डेटा इसी ब्राउज़र/डिवाइस में सेव होता है। ब्राउज़र का डेटा हटाने पर रिकॉर्ड मिट सकते हैं।</p><button class="danger" onclick="clearAll()">सारा डेटा मिटाएँ</button></div>
+</section>
+<footer>SMART DUKAAN • Offline starter version • डेटा आपके डिवाइस पर</footer>
+</main>
+<div id="lockscreen"><div class="box"><div style="font-size:34px">🔒</div><h2>SMART DUKAAN लॉक है</h2><p>अपना 6 अंकों का PIN डालें</p><input id="unlockPin" type="password" inputmode="numeric" maxlength="6" placeholder="6 अंकों का PIN"><button onclick="unlock()">खोलें</button><p id="pinError" style="color:#c0392b;font-size:12px"></p></div></div>
+<script>
+const KEY='smartDukaanDataV1';
+let db=load();
+function fresh(){return {shop:'SMART DUKAAN',theme:'light',language:'hi',pin:'',customers:[],products:[],sales:[],expenses:[],bills:[]}}
+function load(){try{return {...fresh(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return fresh()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function dateNow(){return new Date().toISOString().slice(0,10)}
+function showTab(id){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='settings')fillSettings()}
+function render(){
+ db.products=db.products||[];db.customers=db.customers||[];db.customers.forEach(c=>{c.ledger=c.ledger||[];c.address=c.address||'';c.dueDays=c.dueDays||7});
+ document.getElementById('shopTitle').textContent=db.shop||'SMART DUKAAN';
+ document.getElementById('totalSales').textContent=money(db.sales.reduce((a,x)=>a+x.amount,0));
+ document.getElementById('totalExpenses').textContent=money(db.expenses.reduce((a,x)=>a+x.amount,0));
+ document.getElementById('totalCredit').textContent=money(db.customers.reduce((a,x)=>a+x.credit,0));
+ document.getElementById('customerCount').textContent=db.customers.length;
+ document.getElementById('productCount').textContent=(db.products||[]).length;
+ document.getElementById('lowStockCount').textContent=(db.products||[]).filter(p=>p.qty<=p.min).length;
+ const today=dateNow(),ts=db.sales.filter(x=>x.date===today).reduce((a,x)=>a+x.amount,0),te=db.expenses.filter(x=>x.date===today).reduce((a,x)=>a+x.amount,0);
+ document.getElementById('todaySummary').textContent=`आज (${today}) बिक्री: ${money(ts)} • खर्च: ${money(te)}`;
+ const recent=[...db.sales.map(x=>({...x,type:'बिक्री'})),...db.expenses.map(x=>({...x,type:'खर्च'}))].sort((a,b)=>b.created-a.created).slice(0,5);
+ document.getElementById('recentList').innerHTML=recent.length?recent.map(x=>`<div class="item"><div><b>${esc(x.type)}: ${esc(x.desc)}</b><div class="muted">${x.date}</div></div><b>${money(x.amount)}</b></div>`).join(''):'<div class="empty">अभी कोई रिकॉर्ड नहीं है।</div>';
+ renderCustomers();renderProducts();renderSales();renderExpenses();renderBills();fillCustomerOptions();
+ document.body.classList.toggle('dark',db.theme==='dark');
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('customerForm').addEventListener('submit',e=>{e.preventDefault();let initial=Number(cCredit.value||0),days=Math.max(1,Number(cDueDays.value||7)),now=dateNow();let c={id:Date.now(),name:cName.value.trim(),phone:cPhone.value.trim(),address:cAddress.value.trim(),credit:initial,dueDays:days,ledger:[]};if(initial>0)c.ledger.push({type:'उधार',amount:initial,date:now,dueDate:addDays(now,days),note:'शुरुआती उधार'});db.customers.push(c);e.target.reset();cCredit.value=0;cDueDays.value=7;save()});
+function addDays(date,days){let d=new Date(date+'T12:00:00');d.setDate(d.getDate()+Number(days||0));return d.toISOString().slice(0,10)}
+function daysLate(due){if(!due)return 0;return Math.max(0,Math.floor((new Date(dateNow()+'T00:00:00')-new Date(due+'T00:00:00'))/86400000))}
+function renderCustomers(){let q=(customerSearch.value||'').toLowerCase();let arr=db.customers.filter(c=>(c.name||'').toLowerCase().includes(q)||(c.phone||'').includes(q)||(c.address||'').toLowerCase().includes(q));customerList.innerHTML=arr.length?arr.map(c=>{c.ledger=c.ledger||[];let oldest=c.ledger.filter(x=>x.type==='उधार'&&Number(x.amount)>0).sort((a,b)=>(a.date||'').localeCompare(b.date||''))[0];let due=oldest&&oldest.dueDate;let late=due?daysLate(due):0;return `<div class="card"><div class="item"><div><b>${esc(c.name)}</b><div class="muted">📞 ${esc(c.phone||'नंबर नहीं दिया')}<br>🏠 ${esc(c.address||'पता नहीं दिया')}</div></div><div style="text-align:right"><b>${money(c.credit)}</b><div class="muted">बाकी उधार</div></div></div><div class="muted">उधार अवधि: ${c.dueDays||7} दिन ${due?'• पुरानी देय तारीख: '+due:''} ${late>0?'• '+late+' दिन लेट':''}</div><div class="actions"><button class="small" onclick="payment(${c.id})">भुगतान दर्ज करें</button><button class="small secondary" onclick="viewCustomer(${c.id})">पूरा हिसाब</button><button class="small secondary" onclick="editCustomer(${c.id})">बदलें</button></div></div>`}).join(''):'<div class="empty">कोई ग्राहक नहीं मिला۔</div>'}
+function editCustomer(id){let c=db.customers.find(x=>x.id===id);let n=prompt('ग्राहक का नाम',c.name);if(n===null)return;let p=prompt('मोबाइल नंबर',c.phone||'');if(p===null)return;let a=prompt('घर का पता',c.address||'');if(a===null)return;let d=prompt('उधार चुकाने के दिन',c.dueDays||7);if(d===null)return;c.name=n.trim()||c.name;c.phone=p.trim();c.address=a.trim();c.dueDays=Math.max(1,Number(d)||7);save()}
+function payment(id){let c=db.customers.find(x=>x.id===id);let a=Number(prompt(`${c.name} से कितना भुगतान मिला? कुल बाकी ${money(c.credit)}`));if(!a||a<=0)return;if(a>c.credit){alert('भुगतान बाकी रकम से ज्यादा नहीं हो सकता।');return}c.credit=Math.max(0,c.credit-a);c.ledger=c.ledger||[];c.ledger.push({type:'भुगतान',amount:a,date:dateNow(),note:'ग्राहक से भुगतान'});db.sales.push({id:Date.now(),desc:'उधार भुगतान - '+c.name,amount:a,method:'भुगतान',date:dateNow(),created:Date.now()});save()}
+function viewCustomer(id){let c=db.customers.find(x=>x.id===id);if(!c)return;c.ledger=c.ledger||[];let lines=c.ledger.map(x=>`${x.date} | ${x.type} | ${money(x.amount)}${x.dueDate?' | देय: '+x.dueDate:''}`).join('\\n');alert(`ग्राहक: ${c.name}\\nफोन: ${c.phone||'-'}\\nपता: ${c.address||'-'}\\nकुल बाकी: ${money(c.credit)}\\n\\nलेन-देन:\\n${lines||'अभी कोई लेन-देन नहीं।'}`)}
+function fillCustomerOptions(){sCustomer.innerHTML=db.customers.map(c=>`<option value="${c.id}">${esc(c.name)} (बाकी ${money(c.credit)})</option>`).join('')||'<option value="">पहले ग्राहक जोड़ें</option>';sProduct.innerHTML='<option value="">मैन्युअल बिक्री / सामान चुनें</option>'+(db.products||[]).map(p=>`<option value="${p.id}">${esc(p.name)} • ${money(p.price)} • स्टॉक ${p.qty}</option>`).join('')}
+function updateSaleFromProduct(){const p=(db.products||[]).find(x=>x.id===Number(sProduct.value));if(!p)return;sDesc.value=p.name;sAmount.value=(p.price*Math.max(1,Number(sQty.value)||1)).toFixed(2)}
+
+sMethod.addEventListener('change',()=>saleCustomerWrap.style.display=sMethod.value==='उधार'?'block':'none');
+
+document.getElementById('productForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ db.products=db.products||[];
+ const name=pName.value.trim();
+ if(db.products.some(p=>p.name.toLowerCase()===name.toLowerCase())){alert('यह सामान पहले से सूची में है।');return}
+ db.products.push({id:Date.now(),name,price:Number(pPrice.value),qty:Number(pQty.value),min:Number(pMin.value||0)});
+ e.target.reset();pQty.value=0;pMin.value=5;save();
+});
+function renderProducts(){
+ const arr=(db.products||[]).filter(p=>p.name.toLowerCase().includes((productSearch.value||'').toLowerCase()));
+ productList.innerHTML=arr.length?arr.map(p=>`<div class="item"><div><b>${esc(p.name)}</b><div class="muted">कीमत: ${money(p.price)} • स्टॉक: ${p.qty} ${p.qty<=p.min?'<span class="badge" style="color:#c0392b">स्टॉक कम</span>':''}</div></div><div class="actions"><button class="small" onclick="changeStock(${p.id},1)">+ स्टॉक</button><button class="small secondary" onclick="changeStock(${p.id},-1)">- स्टॉक</button><button class="small danger" onclick="deleteProduct(${p.id})">हटाएँ</button></div></div>`).join(''):'<div class="empty">अभी सामान नहीं जोड़ा गया।</div>';
+}
+function changeStock(id,dir){
+ const p=(db.products||[]).find(x=>x.id===id);if(!p)return;
+ const n=Number(prompt(`${p.name}: कितनी मात्रा ${dir>0?'जोड़नी':'घटानी'} है?`));
+ if(!Number.isFinite(n)||n<=0)return;
+ if(dir<0&&n>p.qty){alert('स्टॉक से ज्यादा मात्रा नहीं घटा सकते।');return}
+ p.qty+=dir*n;save();
+}
+function deleteProduct(id){if(confirm('क्या यह सामान सूची से हटाना है?')){db.products=db.products.filter(p=>p.id!==id);save()}}
+
+document.getElementById('saleForm').addEventListener('submit',e=>{e.preventDefault();let amount=Number(sAmount.value),p=(db.products||[]).find(x=>x.id===Number(sProduct.value)),qty=Math.max(1,Number(sQty.value)||1);if(p&&p.qty<qty){alert('इतना स्टॉक उपलब्ध नहीं है। उपलब्ध मात्रा: '+p.qty);return}if(p){amount=p.price*qty;p.qty-=qty;sAmount.value=amount.toFixed(2)}let x={id:Date.now(),desc:sDesc.value.trim(),amount,method:sMethod.value,date:dateNow(),created:Date.now(),productId:p?p.id:null,qty:p?qty:null};if(x.method==='उधार'){let c=db.customers.find(c=>c.id===Number(sCustomer.value));if(!c){alert('पहले ग्राहक जोड़ें।');return}c.credit+=amount;c.ledger=c.ledger||[];c.ledger.push({type:'उधार',amount,date:dateNow(),dueDate:addDays(dateNow(),c.dueDays||7),note:x.desc});x.customer=c.name;x.customerId=c.id;}db.sales.push(x);let bill={id:Date.now()+1,shop:db.shop,customer:x.customer||'ग्राहक',desc:x.desc+(p?' × '+qty:''),amount,date:dateNow(),saleId:x.id};db.bills.push(bill);e.target.reset();sQty.value=1;sProduct.value='';saleCustomerWrap.style.display='none';save();alert('बिक्री सेव हो गई और बिल अपने आप बन गया।');});
+function renderSales(){salesList.innerHTML=db.sales.length?[...db.sales].reverse().map(x=>`<div class="item"><div><b>${esc(x.desc)}</b><div class="muted">${x.date} • ${esc(x.method)} ${x.customer?'• '+esc(x.customer):''}</div></div><b>${money(x.amount)}</b></div>`).join(''):'<div class="empty">अभी बिक्री दर्ज नहीं हुई।</div>'}
+document.getElementById('expenseForm').addEventListener('submit',e=>{e.preventDefault();db.expenses.push({id:Date.now(),desc:eDesc.value.trim(),amount:Number(eAmount.value),date:eDate.value||dateNow(),created:Date.now()});e.target.reset();eDate.value=dateNow();save()});
+function renderExpenses(){expensesList.innerHTML=db.expenses.length?[...db.expenses].reverse().map(x=>`<div class="item"><div><b>${esc(x.desc)}</b><div class="muted">${x.date}</div></div><b>${money(x.amount)}</b></div>`).join(''):'<div class="empty">अभी खर्च दर्ज नहीं हुआ।</div>'}
+document.getElementById('billForm').addEventListener('submit',e=>{e.preventDefault();let b={shop:bShop.value.trim()||db.shop,customer:bCustomer.value.trim()||'ग्राहक',desc:bDesc.value.trim(),amount:Number(bAmount.value),date:dateNow(),id:Date.now()};db.bills.push(b);save();billPreview.innerHTML=`<div class="card" id="printBill"><h2>${esc(b.shop)}</h2><p>बिल • ${b.date}</p><p>ग्राहक: ${esc(b.customer)}</p><hr><p>${esc(b.desc)}</p><h2>कुल: ${money(b.amount)}</h2><p>धन्यवाद! फिर आइए।</p><button onclick="window.print()">Print / PDF सेव करें</button></div>`;});
+function renderBills(){if(!document.getElementById('billHistory'))return;billHistory.innerHTML=(db.bills||[]).length?[...db.bills].reverse().map(b=>`<div class="item"><div><b>${esc(b.customer||'ग्राहक')}</b><div class="muted">${esc(b.desc)} • ${b.date}</div></div><div><b>${money(b.amount)}</b> <button class="small secondary" onclick="printSavedBill(${b.id})">Print</button></div></div>`).join(''):'<div class="empty">अभी कोई बिल नहीं है।</div>'}
+function printSavedBill(id){const b=(db.bills||[]).find(x=>x.id===id);if(!b)return;const w=window.open('','_blank');if(!w){alert('Print खोलने के लिए browser pop-up अनुमति दें।');return}w.document.write(`<html><head><title>Bill</title><style>body{font-family:Arial;padding:24px}hr{border:0;border-top:1px solid #ccc}</style></head><body><h2>${esc(b.shop||db.shop)}</h2><p>बिल: ${b.date}</p><p>ग्राहक: ${esc(b.customer||'ग्राहक')}</p><hr><p>${esc(b.desc)}</p><h2>कुल: ${money(b.amount)}</h2><p>धन्यवाद! फिर आइए।</p><script>window.onload=()=>window.print()<\\/script></body></html>`);w.document.close()}
+function fillSettings(){shopNameInput.value=db.shop;theme.value=db.theme;language.value=db.language;pinInput.value=''}
+function saveSettings(){db.shop=shopNameInput.value.trim()||'SMART DUKAAN';db.theme=theme.value;db.language=language.value;let p=pinInput.value.trim();if(p){if(!/^\d{6}$/.test(p)){alert('PIN ठीक 6 अंकों का होना चाहिए।');return}db.pin=p}save();alert('सेटिंग सेव हो गई।')}
+function clearPin(){db.pin='';save();alert('PIN हटा दिया गया।')}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='smart-dukaan-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function restoreData(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.customers||!d.sales||!d.expenses)throw 0;db={...fresh(),...d};save();alert('Backup वापस आ गया।')}catch(e){alert('यह Backup फाइल सही नहीं है।')}};r.readAsText(f);ev.target.value=''}
+function clearAll(){if(confirm('क्या सच में सारा डेटा मिटाना है? पहले Backup ले लें।')){db=fresh();save();alert('डेटा मिटा दिया गया।')}}
+function unlock(){if(unlockPin.value===db.pin){lockscreen.style.display='none';unlockPin.value='';pinError.textContent=''}else pinError.textContent='गलत PIN। दोबारा कोशिश करें।'}
+function checkLock(){if(db.pin){lockscreen.style.display='flex'}}
+eDate.value=dateNow();render();checkLock();
+</script>
+<style media="print">header,nav,.toolbar,footer,body>*:not(main),main>section:not(#bills),#billForm,button{display:none!important}#bills{display:block!important}.card{border:0}</style>
+</body></html>
